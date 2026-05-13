@@ -3,7 +3,7 @@ FROM alpine:3.21
 ARG PB_VERSION=0.38.0
 ARG TARGETARCH=amd64
 
-RUN apk add --no-cache wget ca-certificates
+RUN apk add --no-cache wget ca-certificates unzip
 
 RUN wget -q https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip \
     && unzip pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip \
