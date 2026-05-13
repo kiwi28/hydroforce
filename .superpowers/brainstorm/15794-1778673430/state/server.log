@@ -1,0 +1,2 @@
+{"type":"server-started","port":55224,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:55224","screen_dir":"/home/alexkiwi/projects/business/hydroforce/.superpowers/brainstorm/15794-1778673430/content","state_dir":"/home/alexkiwi/projects/business/hydroforce/.superpowers/brainstorm/15794-1778673430/state"}
+{"type":"server-stopped","reason":"idle timeout"}

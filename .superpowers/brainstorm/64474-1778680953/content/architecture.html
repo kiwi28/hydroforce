@@ -1,0 +1,102 @@
+<h2>Arhitectura Aplicației</h2>
+<p class="subtitle">Cum comunică componentele intre ele</p>
+
+<div class="section">
+  <div class="mockup">
+    <div class="mockup-header">Stack Tehnic — HydroForce</div>
+    <div class="mockup-body" style="font-family: monospace; font-size: 14px; line-height: 2; padding: 20px;">
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:180px; background:#070F25; padding:16px; border-radius:8px;">
+          <div style="color:#4FC1F0; font-weight:bold; margin-bottom:8px;">Docker Compose</div>
+          <div style="background:#0A2A54; padding:12px; border-radius:6px; margin-bottom:6px;">
+            <div style="color:#0584EB;">📦 nextjs</div>
+            <div style="color:#717886; font-size:11px;">Next.js 15 + TypeScript</div>
+            <div style="color:#717886; font-size:11px;">Tailwind + shadcn/ui</div>
+            <div style="color:#717886; font-size:11px;">Port 3000</div>
+          </div>
+          <div style="background:#0A2A54; padding:12px; border-radius:6px;">
+            <div style="color:#0584EB;">📦 pocketbase</div>
+            <div style="color:#717886; font-size:11px;">PocketBase latest</div>
+            <div style="color:#717886; font-size:11px;">Port 8090</div>
+          </div>
+        </div>
+        <div style="flex:2; min-width:280px; background:#070F25; padding:16px; border-radius:8px;">
+          <div style="color:#4FC1F0; font-weight:bold; margin-bottom:12px;">Data Flow</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:#0A2A54; padding:10px; border-radius:6px; border-left:3px solid #0584EB;">
+              <div style="color:#E2E2E2; font-size:12px;">PUBLIC PAGES → SSR din PocketBase</div>
+              <div style="color:#717886; font-size:10px;">getServerSideProps pe toate paginile dinamice</div>
+            </div>
+            <div style="background:#0A2A54; padding:10px; border-radius:6px; border-left:3px solid #4FC1F0;">
+              <div style="color:#E2E2E2; font-size:12px;">CONTACT FORM → POST → PocketBase</div>
+              <div style="color:#717886; font-size:10px;">Honeypot + time check, upload-uri in PocketBase storage</div>
+            </div>
+            <div style="background:#0A2A54; padding:10px; border-radius:6px; border-left:3px solid #2F97E4;">
+              <div style="color:#E2E2E2; font-size:12px;">ADMIN PANEL → REST API → PocketBase</div>
+              <div style="color:#717886; font-size:10px;">Auth via PocketBase, CRUD pe toate colecțiile</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>PocketBase Collections</h3>
+  <div class="split">
+    <div class="mockup">
+      <div class="mockup-header">Content Collections</div>
+      <div class="mockup-body" style="font-family: monospace; font-size: 13px; padding: 16px;">
+        <div style="color:#0584EB;">📋 pricing_cards</div>
+        <div style="color:#717886; font-size:11px; margin-bottom:8px;">name, description, price, features[], order</div>
+        <div style="color:#0584EB;">💬 testimonials</div>
+        <div style="color:#717886; font-size:11px; margin-bottom:8px;">name, text, rating, avatar</div>
+        <div style="color:#0584EB;">❓ faq</div>
+        <div style="color:#717886; font-size:11px; margin-bottom:8px;">question, answer, order</div>
+        <div style="color:#0584EB;">🖼️ gallery</div>
+        <div style="color:#717886; font-size:11px; margin-bottom:8px;">service_id, before_img, after_img, title</div>
+        <div style="color:#0584EB;">🔧 services</div>
+        <div style="color:#717886; font-size:11px;">name, description, icon, detail_text, images[]</div>
+      </div>
+    </div>
+    <div class="mockup">
+      <div class="mockup-header">Operational Collections</div>
+      <div class="mockup-body" style="font-family: monospace; font-size: 13px; padding: 16px;">
+        <div style="color:#4FC1F0;">📨 inquiries</div>
+        <div style="color:#717886; font-size:11px; margin-bottom:8px;">name, email, phone, message, images[], status, created</div>
+        <div style="color:#4FC1F0;">📅 calendar_events</div>
+        <div style="color:#717886; font-size:11px; margin-bottom:8px;">title, start, end, status, color, inquiry_id?, notes</div>
+        <div style="color:#4FC1F0;">👤 users (built-in)</div>
+        <div style="color:#717886; font-size:11px;">PocketBase auth — admin accounts</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Sitemap &amp; Rutare</h3>
+  <div class="mockup">
+    <div class="mockup-header">Next.js App Router — File Structure</div>
+    <div class="mockup-body" style="font-family: monospace; font-size: 13px; padding: 20px; display: flex; gap: 40px; flex-wrap: wrap;">
+      <div>
+        <div style="color:#E2E2E2; margin-bottom:4px;">📄 / → Acasă (Landing)</div>
+        <div style="color:#E2E2E2; margin-bottom:4px;">📄 /servicii → Servicii list</div>
+        <div style="color:#E2E2E2; margin-bottom:4px;">📄 /servicii/[slug] → Serviciu detail</div>
+        <div style="color:#E2E2E2; margin-bottom:4px;">📄 /galerie → Before/After gallery</div>
+        <div style="color:#E2E2E2; margin-bottom:4px;">📄 /despre-noi → About</div>
+        <div style="color:#E2E2E2;">📄 /contact → Contact + form</div>
+      </div>
+      <div>
+        <div style="color:#4FC1F0; margin-bottom:4px;">🔒 /admin → Dashboard</div>
+        <div style="color:#4FC1F0; margin-bottom:4px;">🔒 /admin/servicii → Manage services</div>
+        <div style="color:#4FC1F0; margin-bottom:4px;">🔒 /admin/prețuri → Manage pricing</div>
+        <div style="color:#4FC1F0; margin-bottom:4px;">🔒 /admin/galerie → Manage gallery</div>
+        <div style="color:#4FC1F0; margin-bottom:4px;">🔒 /admin/testimoniale → Manage testimonials</div>
+        <div style="color:#4FC1F0; margin-bottom:4px;">🔒 /admin/faq → Manage FAQ</div>
+        <div style="color:#4FC1F0; margin-bottom:4px;">🔒 /admin/cereri → Inquiries list</div>
+        <div style="color:#4FC1F0;">🔒 /admin/calendar → Booking calendar</div>
+      </div>
+    </div>
+  </div>
+</div>
