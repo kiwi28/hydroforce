@@ -46,31 +46,30 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // 5. Submit to PocketBase
+  // 5. Submit to PocketBase via FormData
   const pb = createServerClient();
   try {
-    const data: Record<string, unknown> = {
-      name,
-      email,
-      phone,
-      message,
-      status: "nou",
-    };
-
-    if (images.length > 0) {
-      data.images = images;
+    const pbFormData = new FormData();
+    pbFormData.append("name", name);
+    pbFormData.append("email", email);
+    pbFormData.append("phone", phone);
+    pbFormData.append("message", message);
+    pbFormData.append("status", "nou");
+    for (const img of images) {
+      pbFormData.append("images", img);
     }
 
-    await pb.collection("inquiries").create(data);
+    await pb.collection("inquiries").create(pbFormData);
 
     return NextResponse.json(
       { message: "Cererea a fost trimisă cu succes." },
       { status: 200 }
     );
   } catch (err) {
-    console.error("Inquiry submission failed:", err);
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("Inquiry submission failed:", message);
     return NextResponse.json(
-      { message: "A apărut o eroare. Încearcă din nou." },
+      { message: `A apărut o eroare: ${message}` },
       { status: 500 }
     );
   }

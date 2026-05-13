@@ -1,147 +1,137 @@
 #!/bin/bash
-# Creates all PocketBase collections via REST API
-# Run after docker compose up -d
+# Creates all PocketBase collections via REST API (PocketBase 0.38+)
+# Run after docker compose up -d and creating a superuser at http://localhost:8090/_/
 
 set -e
 
 PB_URL="${PB_URL:-http://localhost:8090}"
-ADMIN_EMAIL="${ADMIN_EMAIL:-admin@hydroforce.ro}"
-ADMIN_PASS="${ADMIN_PASS:-changeme123}"
+ADMIN_EMAIL="${ADMIN_EMAIL:-test@test.com}"
+ADMIN_PASS="${ADMIN_PASS:-test@test.com}"
 
-echo "==> Setting up PocketBase admin account..."
+echo "==> Authenticating as PocketBase superuser..."
 
-# Create admin via PocketBase API
-curl -s -X POST "$PB_URL/api/admins" \
-  -H "Content-Type: application/json" \
-  -d "{\"email\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASS\",\"passwordConfirm\":\"$ADMIN_PASS\"}" \
-  || echo "Admin might already exist, continuing..."
-
-# Auth as admin
-AUTH_RESPONSE=$(curl -s -X POST "$PB_URL/api/admins/auth-with-password" \
+AUTH_RESPONSE=$(curl -s -X POST "$PB_URL/api/collections/_superusers/auth-with-password" \
   -H "Content-Type: application/json" \
   -d "{\"identity\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASS\"}")
 
-TOKEN=$(echo "$AUTH_RESPONSE" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4)
+TOKEN=$(echo "$AUTH_RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin).get('token',''))" 2>/dev/null)
 
 if [ -z "$TOKEN" ]; then
-  echo "ERROR: Could not authenticate. Is PocketBase running at $PB_URL?"
+  echo "ERROR: Could not authenticate."
+  echo "Server: $AUTH_RESPONSE" | head -c 300
   exit 1
 fi
 
 AUTH_HEADER="Authorization: Bearer $TOKEN"
+echo "==> Authenticated."
+
+create_collection() {
+  local name=$1 body=$2
+  echo -n "  $name ... "
+  RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "$PB_URL/api/collections" \
+    -H "Content-Type: application/json" \
+    -H "$AUTH_HEADER" \
+    -d "$body")
+  HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+  BODY=$(echo "$RESPONSE" | sed '$d')
+  if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "201" ]; then
+    echo "✓"
+  else
+    MSG=$(echo "$BODY" | python3 -c "import sys,json; print(json.load(sys.stdin).get('message',''))" 2>/dev/null || echo "$BODY")
+    echo "✗ $MSG"
+  fi
+}
 
 echo "==> Creating collections..."
 
-# Helper function to create collection
-create_collection() {
-  local name=$1
-  local body=$2
-  echo "  Creating $name..."
-  curl -s -X POST "$PB_URL/api/collections" \
-    -H "Content-Type: application/json" \
-    -H "$AUTH_HEADER" \
-    -d "$body" > /dev/null
-  echo "  OK $name"
-}
+# PocketBase 0.37+ uses "fields" (not "schema") with "id" on each field
 
-# 1. Services
 create_collection "services" '{
   "name":"services","type":"base",
-  "schema":[
-    {"name":"name","type":"text","required":true},
-    {"name":"slug","type":"text","required":true},
-    {"name":"short_description","type":"text"},
-    {"name":"description","type":"editor"},
-    {"name":"icon","type":"text"},
-    {"name":"images","type":"file","options":{"maxSelect":5}},
-    {"name":"order","type":"number"},
-    {"name":"active","type":"bool"}
+  "fields":[
+    {"id":"name","name":"name","type":"text","required":true},
+    {"id":"slug","name":"slug","type":"text","required":true},
+    {"id":"short_description","name":"short_description","type":"text"},
+    {"id":"description","name":"description","type":"editor"},
+    {"id":"icon","name":"icon","type":"text"},
+    {"id":"images","name":"images","type":"file","options":{"maxSelect":5}},
+    {"id":"order","name":"order","type":"number"},
+    {"id":"active","name":"active","type":"bool"}
   ]
 }'
 
-# 2. Pricing Cards
 create_collection "pricing_cards" '{
   "name":"pricing_cards","type":"base",
-  "schema":[
-    {"name":"name","type":"text","required":true},
-    {"name":"price","type":"number","required":true},
-    {"name":"features","type":"json"},
-    {"name":"highlighted","type":"bool"},
-    {"name":"order","type":"number"},
-    {"name":"active","type":"bool"}
+  "fields":[
+    {"id":"name","name":"name","type":"text","required":true},
+    {"id":"price","name":"price","type":"number","required":true},
+    {"id":"features","name":"features","type":"json"},
+    {"id":"highlighted","name":"highlighted","type":"bool"},
+    {"id":"order","name":"order","type":"number"},
+    {"id":"active","name":"active","type":"bool"}
   ]
 }'
 
-# 3. Testimonials
 create_collection "testimonials" '{
   "name":"testimonials","type":"base",
-  "schema":[
-    {"name":"client_name","type":"text","required":true},
-    {"name":"text","type":"text","required":true},
-    {"name":"rating","type":"number"},
-    {"name":"avatar","type":"file","options":{"maxSelect":1}},
-    {"name":"order","type":"number"},
-    {"name":"active","type":"bool"}
+  "fields":[
+    {"id":"client_name","name":"client_name","type":"text","required":true},
+    {"id":"text","name":"text","type":"text","required":true},
+    {"id":"rating","name":"rating","type":"number"},
+    {"id":"avatar","name":"avatar","type":"file","options":{"maxSelect":1}},
+    {"id":"order","name":"order","type":"number"},
+    {"id":"active","name":"active","type":"bool"}
   ]
 }'
 
-# 4. FAQ
 create_collection "faq" '{
   "name":"faq","type":"base",
-  "schema":[
-    {"name":"question","type":"text","required":true},
-    {"name":"answer","type":"editor","required":true},
-    {"name":"order","type":"number"},
-    {"name":"active","type":"bool"}
+  "fields":[
+    {"id":"question","name":"question","type":"text","required":true},
+    {"id":"answer","name":"answer","type":"editor","required":true},
+    {"id":"order","name":"order","type":"number"},
+    {"id":"active","name":"active","type":"bool"}
   ]
 }'
 
-# 5. Gallery (relation fields omitted intentionally — add them via PocketBase UI
-#    after collection IDs are known)
 create_collection "gallery_items" '{
   "name":"gallery_items","type":"base",
-  "schema":[
-    {"name":"title","type":"text","required":true},
-    {"name":"before_image","type":"file","options":{"maxSelect":1}},
-    {"name":"after_image","type":"file","options":{"maxSelect":1}},
-    {"name":"description","type":"text"},
-    {"name":"order","type":"number"},
-    {"name":"active","type":"bool"}
+  "fields":[
+    {"id":"title","name":"title","type":"text","required":true},
+    {"id":"before_image","name":"before_image","type":"file","options":{"maxSelect":1}},
+    {"id":"after_image","name":"after_image","type":"file","options":{"maxSelect":1}},
+    {"id":"description","name":"description","type":"text"},
+    {"id":"order","name":"order","type":"number"},
+    {"id":"active","name":"active","type":"bool"}
   ]
 }'
 
-# 6. Inquiries
 create_collection "inquiries" '{
   "name":"inquiries","type":"base",
-  "schema":[
-    {"name":"name","type":"text","required":true},
-    {"name":"email","type":"email","required":true},
-    {"name":"phone","type":"text","required":true},
-    {"name":"message","type":"text","required":true},
-    {"name":"images","type":"file","options":{"maxSelect":5}},
-    {"name":"status","type":"select","options":{"values":["nou","vizualizat","programat","finalizat","ignorat"]}},
-    {"name":"honeypot","type":"text"},
-    {"name":"timestamp","type":"number"}
+  "fields":[
+    {"id":"name","name":"name","type":"text","required":true},
+    {"id":"email","name":"email","type":"email","required":true},
+    {"id":"phone","name":"phone","type":"text","required":true},
+    {"id":"message","name":"message","type":"text","required":true},
+    {"id":"images","name":"images","type":"file","options":{"maxSelect":5}},
+    {"id":"status","name":"status","type":"select","options":{"values":["nou","vizualizat","programat","finalizat","ignorat"]}}
   ]
 }'
 
-# 7. Calendar Events (relation fields omitted intentionally — add via PocketBase UI
-#    after collection IDs are known)
 create_collection "calendar_events" '{
   "name":"calendar_events","type":"base",
-  "schema":[
-    {"name":"title","type":"text","required":true},
-    {"name":"start","type":"date","required":true},
-    {"name":"end","type":"date","required":true},
-    {"name":"status","type":"select","options":{"values":["programat","in-progres","finalizat","anulat"]}},
-    {"name":"color","type":"text"},
-    {"name":"notes","type":"text"},
-    {"name":"client_name","type":"text"},
-    {"name":"client_phone","type":"text"}
+  "fields":[
+    {"id":"title","name":"title","type":"text","required":true},
+    {"id":"start","name":"start","type":"date","required":true},
+    {"id":"end","name":"end","type":"date","required":true},
+    {"id":"status","name":"status","type":"select","options":{"values":["programat","in-progres","finalizat","anulat"]}},
+    {"id":"color","name":"color","type":"text"},
+    {"id":"notes","name":"notes","type":"text"},
+    {"id":"client_name","name":"client_name","type":"text"},
+    {"id":"client_phone","name":"client_phone","type":"text"}
   ]
 }'
 
 echo ""
-echo "==> Schema setup complete!"
-echo "==> Admin: $ADMIN_EMAIL / $ADMIN_PASS"
-echo "==> PocketBase UI: $PB_URL/_/"
+echo "==> Schema complete."
+echo "==> PocketBase: $PB_URL/_/"
