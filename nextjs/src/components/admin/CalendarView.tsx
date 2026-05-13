@@ -301,7 +301,7 @@ export function CalendarView({
                 <Select
                   value={form.status}
                   onValueChange={(v) =>
-                    setForm({ ...form, status: v })
+                    v !== null && setForm({ ...form, status: v })
                   }
                 >
                   <SelectTrigger className="mt-1">

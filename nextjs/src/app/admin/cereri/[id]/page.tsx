@@ -127,7 +127,7 @@ export default function InquiryDetailPage() {
         <div className="mt-6 flex gap-2 flex-wrap">
           <Select
             value={inquiry.status}
-            onValueChange={(v) => updateStatus(v as InquiryStatus)}
+            onValueChange={(v) => v !== null && updateStatus(v as InquiryStatus)}
           >
             <SelectTrigger className="w-40">
               <SelectValue />

@@ -98,10 +98,8 @@ export default function AdminServiciiPage() {
             if (!v) setEditing(null);
           }}
         >
-          <DialogTrigger asChild>
-            <Button className="bg-brand-blue hover:bg-brand-soft text-white">
-              + Adaugă Serviciu
-            </Button>
+          <DialogTrigger render={<Button className="bg-brand-blue hover:bg-brand-soft text-white" />}>
+            + Adaugă Serviciu
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>

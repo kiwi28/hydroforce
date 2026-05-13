@@ -86,10 +86,8 @@ export default function AdminTestimonialePage() {
             if (!v) setEditing(null);
           }}
         >
-          <DialogTrigger asChild>
-            <Button className="bg-brand-blue hover:bg-brand-soft text-white">
-              + Adaugă Testimonial
-            </Button>
+          <DialogTrigger render={<Button className="bg-brand-blue hover:bg-brand-soft text-white" />}>
+            + Adaugă Testimonial
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>

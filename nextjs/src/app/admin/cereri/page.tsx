@@ -79,7 +79,7 @@ export default function AdminCereriPage() {
             onChange={(e) => setSearch(e.target.value)}
             className="w-48"
           />
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select value={statusFilter} onValueChange={(value) => value !== null && setStatusFilter(value)}>
             <SelectTrigger className="w-44">
               <SelectValue />
             </SelectTrigger>

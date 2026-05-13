@@ -19,7 +19,7 @@ export function FaqSection({ faqs }: FaqSectionProps) {
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-sm uppercase tracking-widest text-brand-blue">FAQ</p>
         <h2 className="mt-2 text-3xl font-bold text-navy-900 md:text-4xl">Întrebări Frecvente</h2>
-        <Accordion type="single" collapsible className="mt-10 text-left">
+        <Accordion className="mt-10 text-left">
           {faqs.map((faq) => (
             <AccordionItem key={faq.id} value={faq.id} className="border-border-light">
               <AccordionTrigger className="text-navy-900 font-semibold text-left text-sm">

@@ -86,10 +86,8 @@ export default function AdminPreturiPage() {
             if (!v) setEditing(null);
           }}
         >
-          <DialogTrigger asChild>
-            <Button className="bg-brand-blue hover:bg-brand-soft text-white">
-              + Adaugă Pachet
-            </Button>
+          <DialogTrigger render={<Button className="bg-brand-blue hover:bg-brand-soft text-white" />}>
+            + Adaugă Pachet
           </DialogTrigger>
           <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
