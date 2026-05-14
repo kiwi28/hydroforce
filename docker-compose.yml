@@ -3,6 +3,8 @@ services:
     build:
       context: ./nextjs
       dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_POCKETBASE_URL=https://pb.hydroforce.ro
     ports:
       - "4469:3000"
     environment:
@@ -28,7 +30,7 @@ services:
         "serve",
         "--http=0.0.0.0:8090",
         "--dir=/pb_data",
-        "--origins=https://hydroforce.ro",
+        "--origins=https://hydroforce.ro,https://www.hydroforce.ro",
       ]
     healthcheck:
       test:
