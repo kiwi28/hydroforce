@@ -6,7 +6,7 @@ services:
     ports:
       - "4469:3000"
     environment:
-      - POCKETBASE_URL=http://pocketbase:4470
+      - POCKETBASE_URL=http://pocketbase:8090
       - NEXT_PUBLIC_POCKETBASE_URL=https://pb.hydroforce.ro
       - NODE_ENV=production
     depends_on:
