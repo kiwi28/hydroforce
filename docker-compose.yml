@@ -22,12 +22,20 @@ services:
       - "4470:8090"
     volumes:
       - pb_data:/pb_data
-    command: ["pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb_data", "--cors=https://hydroforce.ro"]
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8090/api/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+    command:
+      [
+        "pocketbase",
+        "serve",
+        "--http=0.0.0.0:8090",
+        "--dir=/pb_data",
+        "--cors=https://hydroforce.ro",
+      ]
+  healthcheck:
+    test: ["CMD", "wget", "-q", "--spider", "http://localhost:8090/api/health"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 30s
     restart: unless-stopped
 
 volumes:
