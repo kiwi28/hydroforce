@@ -15,9 +15,9 @@ export function DateTimeInput({ value, onChange, label, className }: DateTimeInp
   const hourPart = value ? value.slice(11, 13) : "09";
   const minutePart = value ? value.slice(14, 16) : "00";
 
-  const setDate = (d: string) => onChange(`${d}T${hourPart}:${minutePart}`);
-  const setHour = (h: string) => onChange(`${datePart}T${h}:${minutePart}`);
-  const setMinute = (m: string) => onChange(`${datePart}T${hourPart}:${m}`);
+  const setDate = (d: string) => onChange(`${d}T${hourPart}:${minutePart}:00`);
+  const setHour = (h: string) => onChange(`${datePart}T${h}:${minutePart}:00`);
+  const setMinute = (m: string) => onChange(`${datePart}T${hourPart}:${m}:00`);
 
   return (
     <div className={className}>

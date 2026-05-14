@@ -40,7 +40,7 @@ export function DayTimeline({
 		<div className="rounded-xl border border-border-light bg-white overflow-hidden flex flex-col h-full" style={{ minHeight: "calc(100vh - 100px)" }}>
 			<div className="px-4 py-2 border-b border-border-light bg-surface-light shrink-0">
 				<span className="text-sm font-semibold text-navy-900">
-					{new Date(date).toLocaleDateString("ro-RO", {
+					{new Date(date + "T12:00:00").toLocaleDateString("ro-RO", {
 						weekday: "long",
 						day: "numeric",
 						month: "long",

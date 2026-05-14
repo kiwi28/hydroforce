@@ -34,12 +34,18 @@ export default function AdminCalendarPage() {
     }
   };
 
+  const handleUpdateEvent = async (id: string, data: Partial<CalendarEventRecord>) => {
+    await pb.collection("calendar_events").update(id, data);
+    load();
+  };
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-navy-900 mb-6">Calendar</h1>
       <CalendarView
         events={events}
         onAddEvent={handleAddEvent}
+        onUpdateEvent={handleUpdateEvent}
         onDeleteEvent={handleDeleteEvent}
       />
     </div>
