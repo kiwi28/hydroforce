@@ -1,4 +1,5 @@
-export const POCKETBASE_URL = process.env.POCKETBASE_URL || "http://localhost:8090";
+export const POCKETBASE_URL = process.env.POCKETBASE_URL || "http://localhost:4470";
+export const POCKETBASE_PUBLIC_URL = process.env.NEXT_PUBLIC_POCKETBASE_URL || "http://localhost:4470";
 
 // Spam prevention — time-based check
 export const MIN_SUBMIT_TIME_MS = 3_000;

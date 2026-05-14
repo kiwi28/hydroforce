@@ -4,9 +4,10 @@ services:
       context: ./nextjs
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - "4469:3000"
     environment:
-      - POCKETBASE_URL=http://pocketbase:8090
+      - POCKETBASE_URL=http://pocketbase:4470
+      - NEXT_PUBLIC_POCKETBASE_URL=https://pb.hydroforce.ro
       - NODE_ENV=production
     depends_on:
       pocketbase:
@@ -18,9 +19,10 @@ services:
       context: ./pocketbase
       dockerfile: Dockerfile
     ports:
-      - "8090:8090"
+      - "4470:8090"
     volumes:
       - pb_data:/pb_data
+    command: ["pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb_data", "--cors=https://hydroforce.ro"]
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8090/api/health"]
       interval: 10s
