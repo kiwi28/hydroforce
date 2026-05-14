@@ -9,14 +9,17 @@ interface DayTimelineProps {
 	pendingEnd?: string;
 }
 
-const HOURS = Array.from({ length: 14 }, (_, i) => i + 7); // 07:00 - 20:00
+const START_HOUR = 6; // 06:00
+const END_HOUR = 24; // 00:00 (midnight)
+const HOUR_HEIGHT = 60; // px per hour
+const HOURS = Array.from({ length: END_HOUR - START_HOUR }, (_, i) => i + START_HOUR);
 
 function timeToY(time: string): number {
 	const parts = time.split(":").map(Number);
 	const h = parts[0] ?? 0;
 	const m = parts[1] ?? 0;
 	if (isNaN(h) || isNaN(m)) return 0;
-	return ((h - 7) * 60 + m) * (48 / 60);
+	return ((h - START_HOUR) * 60 + m) * (HOUR_HEIGHT / 60);
 }
 
 function durationToHeight(start: string, end: string): number {
@@ -48,14 +51,14 @@ export function DayTimeline({
 			<div className="relative flex-1 overflow-auto">
 				<div
 					className="relative"
-					style={{ height: HOURS.length * 48 }}
+					style={{ height: HOURS.length * HOUR_HEIGHT }}
 				>
 					{/* Hour grid lines */}
 					{HOURS.map((hour) => (
 						<div
 							key={hour}
 							className="absolute left-0 right-0 border-t border-border-light"
-							style={{ top: (hour - 7) * 48 }}
+							style={{ top: (hour - START_HOUR) * HOUR_HEIGHT }}
 						>
 							<span className="absolute -top-2.5 left-2 text-[10px] text-text-muted bg-white px-1">
 								{String(hour).padStart(2, "0")}:00

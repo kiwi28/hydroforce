@@ -25,6 +25,8 @@ import Link from "next/link";
 import { POCKETBASE_URL } from "@/lib/constants";
 import { ImageLightbox } from "@/components/shared/ImageLightbox";
 import { DayTimeline } from "@/components/admin/DayTimeline";
+import { DateTimeInput } from "@/components/shared/DateTimeInput";
+import toast from "react-hot-toast";
 import type { CalendarEventRecord } from "@/types";
 
 export default function InquiryDetailPage() {
@@ -86,21 +88,26 @@ export default function InquiryDetailPage() {
 
 	const handleSchedule = async () => {
 		if (!inquiry || !eventStart || !eventEnd || !id) return;
-		await pb.collection("calendar_events").create({
-			title: `${inquiry.name} — ${inquiry.message.slice(0, 50)}`,
-			start: eventStart,
-			end: eventEnd,
-			status: "programat" as CalendarEventStatus,
-			color: CALENDAR_EVENT_STATUS_COLORS.programat,
-			inquiry_id: id,
-			notes: eventNotes,
-			client_name: inquiry.name,
-			client_phone: inquiry.phone,
-		});
-		await pb.collection("inquiries").update(id, {
-			status: "programat" as InquiryStatus,
-		});
-		router.push("/admin/calendar");
+		try {
+			await pb.collection("calendar_events").create({
+				title: `${inquiry.name} — ${inquiry.message.slice(0, 50)}`,
+				start: eventStart + ":00",
+				end: eventEnd + ":00",
+				status: "programat" as CalendarEventStatus,
+				color: CALENDAR_EVENT_STATUS_COLORS.programat,
+				inquiry_id: id,
+				notes: eventNotes,
+				client_name: inquiry.name,
+				client_phone: inquiry.phone,
+			});
+			await pb.collection("inquiries").update(id, {
+				status: "programat" as InquiryStatus,
+			});
+			toast.success("Cererea a fost programată cu succes!");
+			setTimeout(() => router.push("/admin/calendar"), 800);
+		} catch {
+			toast.error("A apărut o eroare la programare.");
+		}
 	};
 
 	if (!inquiry) {
@@ -181,7 +188,19 @@ export default function InquiryDetailPage() {
 							{inquiry.status !== "programat" &&
 								inquiry.status !== "finalizat" && (
 									<Button
-										onClick={() => setScheduleMode(!scheduleMode)}
+										onClick={() => {
+											if (!scheduleMode) {
+												const now = new Date();
+												now.setMinutes(Math.ceil(now.getMinutes() / 15) * 15, 0, 0);
+												const startStr = now.toISOString().slice(0, 16);
+												now.setHours(now.getHours() + 2);
+												const endStr = now.toISOString().slice(0, 16);
+												setEventStart(startStr);
+												setEventEnd(endStr);
+												loadDayEvents(startStr.slice(0, 10));
+											}
+											setScheduleMode(!scheduleMode);
+										}}
 										className="bg-brand-blue text-white"
 									>
 										{scheduleMode ? "Anulează" : "Programează"}
@@ -194,24 +213,16 @@ export default function InquiryDetailPage() {
 						<div className="bg-white rounded-2xl border border-border-light p-6">
 							<h3 className="font-bold text-navy-900 mb-4">Programare Nouă</h3>
 							<div className="space-y-4">
-								<div>
-									<Label>Data și ora început</Label>
-									<Input
-										type="datetime-local"
-										value={eventStart}
-										onChange={(e) => handleStartChange(e.target.value)}
-										className="mt-1"
-									/>
-								</div>
-								<div>
-									<Label>Data și ora sfârșit</Label>
-									<Input
-										type="datetime-local"
-										value={eventEnd}
-										onChange={(e) => setEventEnd(e.target.value)}
-										className="mt-1"
-									/>
-								</div>
+								<DateTimeInput
+									label="Data și ora început"
+									value={eventStart}
+									onChange={handleStartChange}
+								/>
+								<DateTimeInput
+									label="Data și ora sfârșit"
+									value={eventEnd}
+									onChange={setEventEnd}
+								/>
 								<div>
 									<Label>Note</Label>
 									<Textarea

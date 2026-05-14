@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { createBrowserClient } from "@/lib/pocketbase";
 import type { InquiryRecord, InquiryStatus } from "@/types";
+import toast from "react-hot-toast";
 import { INQUIRY_STATUS_LABELS, INQUIRY_STATUS_COLORS } from "@/types";
 import { InquiryStatusBadge } from "@/components/admin/InquiryStatusBadge";
 import Link from "next/link";
@@ -60,6 +61,7 @@ export default function AdminCereriPage() {
 
 	const updateStatus = async (id: string, status: InquiryStatus) => {
 		await pb.collection("inquiries").update(id, { status });
+		toast.success(`Status schimbat în "${INQUIRY_STATUS_LABELS[status]}"`);
 		load();
 	};
 
