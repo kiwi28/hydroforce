@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,8 +15,15 @@ export function ContactForm() {
 	const [success, setSuccess] = useState(false);
 	const [error, setError] = useState("");
 	const [files, setFiles] = useState<File[]>([]);
+	const [previews, setPreviews] = useState<string[]>([]);
 	const formRef = useRef<HTMLFormElement>(null);
 	const loadTimeRef = useRef(Date.now());
+
+	useEffect(() => {
+		const urls = files.map((f) => URL.createObjectURL(f));
+		setPreviews(urls);
+		return () => urls.forEach((u) => URL.revokeObjectURL(u));
+	}, [files]);
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const selected = Array.from(e.target.files || []);
@@ -181,23 +188,30 @@ export function ContactForm() {
 					</label>
 				</div>
 				{files.length > 0 && (
-					<ul className="mt-2 flex flex-wrap gap-2">
+					<div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
 						{files.map((f, i) => (
-							<li
+							<div
 								key={i}
-								className="flex items-center gap-1 rounded bg-brand-blue/10 px-2 py-1 text-xs text-brand-blue"
+								className="group relative aspect-square overflow-hidden rounded-lg border border-border-default"
 							>
-								{f.name}
-								<button
-									type="button"
-									onClick={() => removeFile(i)}
-									className="ml-1 text-red-500 hover:text-red-700"
-								>
-									✕
-								</button>
-							</li>
+								<img
+									src={previews[i]}
+									alt={f.name}
+									className="h-full w-full object-cover"
+								/>
+								<div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/40">
+									<button
+										type="button"
+										onClick={() => removeFile(i)}
+										className="rounded-full bg-red-500 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100"
+										aria-label={`Șterge ${f.name}`}
+									>
+										<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+									</button>
+								</div>
+							</div>
 						))}
-					</ul>
+					</div>
 				)}
 			</div>
 
