@@ -47,9 +47,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   if (!authorized) return null;
 
   return (
-    <div className="flex min-h-screen bg-surface-light">
+    <div className="flex h-screen overflow-hidden bg-surface-light">
       <AdminSidebar />
-      <main className="flex-1 overflow-auto p-4 pb-20 md:p-8">{children}</main>
+      <main className="flex-1 overflow-y-auto p-4 pb-20 md:p-8">{children}</main>
     </div>
   );
 }

@@ -28,6 +28,15 @@ echo "==> Authenticated."
 create_collection() {
   local name=$1 body=$2
   echo -n "  $name ... "
+
+  # Delete existing collection with this name (ignore errors)
+  EXISTING_ID=$(curl -s "$PB_URL/api/collections" -H "$AUTH_HEADER" | \
+    python3 -c "import sys,json; items=json.load(sys.stdin)['items']; print(next((c['id'] for c in items if c['name']=='$name'),''))" 2>/dev/null)
+  if [ -n "$EXISTING_ID" ]; then
+    curl -s -X DELETE "$PB_URL/api/collections/$EXISTING_ID" -H "$AUTH_HEADER" > /dev/null
+    echo -n "(recreating) "
+  fi
+
   RESPONSE=$(curl -s -w "\n%{http_code}" -X POST "$PB_URL/api/collections" \
     -H "Content-Type: application/json" \
     -H "$AUTH_HEADER" \
@@ -45,6 +54,10 @@ create_collection() {
 echo "==> Creating collections..."
 
 # PocketBase 0.37+ uses "fields" (not "schema") with "id" on each field
+# created/updated must be explicitly added (not auto-created in 0.38+)
+read -r -d '' CREATED_UPDATED << 'JSON'
+,{"id":"created","name":"created","type":"autodate","onCreate":true,"onUpdate":false,"system":true},{"id":"updated","name":"updated","type":"autodate","onCreate":true,"onUpdate":true,"system":true}
+JSON
 
 create_collection "services" '{
   "name":"services","type":"base",
@@ -54,7 +67,7 @@ create_collection "services" '{
     {"id":"short_description","name":"short_description","type":"text"},
     {"id":"description","name":"description","type":"editor"},
     {"id":"icon","name":"icon","type":"text"},
-    {"id":"images","name":"images","type":"file","options":{"maxSelect":5}},
+    {"id":"images","name":"images","type":"file","maxSelect":5},
     {"id":"order","name":"order","type":"number"},
     {"id":"active","name":"active","type":"bool"}
   ]
@@ -78,7 +91,7 @@ create_collection "testimonials" '{
     {"id":"client_name","name":"client_name","type":"text","required":true},
     {"id":"text","name":"text","type":"text","required":true},
     {"id":"rating","name":"rating","type":"number"},
-    {"id":"avatar","name":"avatar","type":"file","options":{"maxSelect":1}},
+    {"id":"avatar","name":"avatar","type":"file","maxSelect":1},
     {"id":"order","name":"order","type":"number"},
     {"id":"active","name":"active","type":"bool"}
   ]
@@ -98,8 +111,8 @@ create_collection "gallery_items" '{
   "name":"gallery_items","type":"base",
   "fields":[
     {"id":"title","name":"title","type":"text","required":true},
-    {"id":"before_image","name":"before_image","type":"file","options":{"maxSelect":1}},
-    {"id":"after_image","name":"after_image","type":"file","options":{"maxSelect":1}},
+    {"id":"before_image","name":"before_image","type":"file","maxSelect":1},
+    {"id":"after_image","name":"after_image","type":"file","maxSelect":1},
     {"id":"description","name":"description","type":"text"},
     {"id":"order","name":"order","type":"number"},
     {"id":"active","name":"active","type":"bool"}
@@ -113,8 +126,8 @@ create_collection "inquiries" '{
     {"id":"email","name":"email","type":"email","required":true},
     {"id":"phone","name":"phone","type":"text","required":true},
     {"id":"message","name":"message","type":"text","required":true},
-    {"id":"images","name":"images","type":"file","options":{"maxSelect":5}},
-    {"id":"status","name":"status","type":"select","options":{"values":["nou","vizualizat","programat","finalizat","ignorat"]}}
+    {"id":"images","name":"images","type":"file","maxSelect":5},
+    {"id":"status","name":"status","type":"select","values":["nou","vizualizat","programat","finalizat","ignorat"]}
   ]
 }'
 
@@ -124,7 +137,7 @@ create_collection "calendar_events" '{
     {"id":"title","name":"title","type":"text","required":true},
     {"id":"start","name":"start","type":"date","required":true},
     {"id":"end","name":"end","type":"date","required":true},
-    {"id":"status","name":"status","type":"select","options":{"values":["programat","in-progres","finalizat","anulat"]}},
+    {"id":"status","name":"status","type":"select","values":["programat","in-progres","finalizat","anulat"]},
     {"id":"color","name":"color","type":"text"},
     {"id":"notes","name":"notes","type":"text"},
     {"id":"client_name","name":"client_name","type":"text"},

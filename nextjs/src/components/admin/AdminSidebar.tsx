@@ -50,7 +50,7 @@ export function AdminSidebar() {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden w-56 shrink-0 bg-navy-900 px-3 py-6 md:flex md:flex-col">
+      <aside className="hidden w-56 shrink-0 bg-navy-900 px-3 py-6 md:flex md:flex-col h-screen overflow-y-auto">
         <Link href="/admin" className="mb-6 px-3">
           <span className="text-lg font-bold text-white">HydroForce</span>
           <span className="ml-2 rounded bg-brand-blue/20 px-1.5 py-0.5 text-[10px] text-brand-cyan">
