@@ -28,7 +28,7 @@ services:
         "serve",
         "--http=0.0.0.0:8090",
         "--dir=/pb_data",
-        "--cors=https://hydroforce.ro",
+        "--origins=https://hydroforce.ro",
       ]
     healthcheck:
       test:
