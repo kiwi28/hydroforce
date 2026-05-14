@@ -67,10 +67,17 @@ export async function POST(request: NextRequest) {
     );
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    // Log full error details for debugging
-    if (err instanceof Error && "response" in err) {
-      const pbErr = err as Error & { response?: { code?: number; message?: string; data?: unknown } };
-      console.error("PocketBase error:", JSON.stringify(pbErr.response, null, 2));
+    // Log all error properties for debugging
+    if (err instanceof Error) {
+      const e = err as Error & { status?: number; url?: string; data?: unknown; response?: unknown; cause?: unknown };
+      console.error("PocketBase error details:", JSON.stringify({
+        message: e.message,
+        status: e.status,
+        url: e.url,
+        data: e.data,
+        response: e.response,
+        cause: e.cause,
+      }, null, 2));
     }
     console.error("Inquiry submission failed:", message);
     return NextResponse.json(
