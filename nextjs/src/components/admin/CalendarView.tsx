@@ -48,11 +48,22 @@ interface CalendarViewProps {
   onDeleteEvent: (id: string) => Promise<void>;
 }
 
+const EVENT_COLORS = [
+  "#0584EB", "#3B82F6", "#6366F1", "#8B5CF6",
+  "#10B981", "#F59E0B", "#EF4444", "#EC4899",
+  "#14B8A6", "#F97316", "#84CC16", "#06B6D4",
+];
+
+function randomColor(): string {
+  return EVENT_COLORS[Math.floor(Math.random() * EVENT_COLORS.length)]!;
+}
+
 interface NewEventForm {
   title: string;
   start: string;
   end: string;
   status: string;
+  color: string;
   notes: string;
   client_name: string;
   client_phone: string;
@@ -63,6 +74,7 @@ const emptyForm: NewEventForm = {
   start: "",
   end: "",
   status: "programat",
+  color: EVENT_COLORS[0]!,
   notes: "",
   client_name: "",
   client_phone: "",
@@ -79,6 +91,7 @@ function eventToForm(evt: CalendarEventRecord): NewEventForm {
     start: normalizeDate(evt.start),
     end: normalizeDate(evt.end),
     status: evt.status,
+    color: evt.color || EVENT_COLORS[0]!,
     notes: evt.notes || "",
     client_name: evt.client_name || "",
     client_phone: evt.client_phone || "",
@@ -122,7 +135,11 @@ export function CalendarView({
 
   const getEventsForDay = (date: Date) => {
     const ds = toLocalDate(date);
-    return events.filter((e) => e.start.startsWith(ds));
+    return events.filter((e) => {
+      const evtStart = e.start.slice(0, 10);
+      const evtEnd = e.end.slice(0, 10);
+      return ds >= evtStart && ds <= evtEnd;
+    });
   };
 
   const selectedEvents = selectedDay
@@ -158,8 +175,6 @@ export function CalendarView({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const statusKey = form.status as keyof typeof CALENDAR_EVENT_STATUS_COLORS;
-
     try {
       if (editingId) {
         await onUpdateEvent(editingId, {
@@ -167,7 +182,7 @@ export function CalendarView({
           start: form.start,
           end: form.end,
           status: form.status as CalendarEventRecord["status"],
-          color: CALENDAR_EVENT_STATUS_COLORS[statusKey] || "#0584EB",
+          color: form.color,
           notes: form.notes,
           client_name: form.client_name,
           client_phone: form.client_phone,
@@ -179,7 +194,7 @@ export function CalendarView({
           start: form.start,
           end: form.end,
           status: form.status as CalendarEventRecord["status"],
-          color: CALENDAR_EVENT_STATUS_COLORS[statusKey] || "#0584EB",
+          color: form.color,
           inquiry_id: "",
           notes: form.notes,
           client_name: form.client_name,
@@ -219,7 +234,7 @@ export function CalendarView({
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={prevMonth}>←</Button>
             <Button variant="outline" size="sm" onClick={nextMonth}>→</Button>
-            <Button size="sm" className="bg-brand-blue text-white" onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm(true); }}>
+            <Button size="sm" className="bg-brand-blue text-white" onClick={() => { setEditingId(null); setForm({ ...emptyForm, color: randomColor() }); setShowForm(true); }}>
               + Adaugă
             </Button>
           </div>
@@ -308,6 +323,20 @@ export function CalendarView({
                 </Select>
               </div>
               <div>
+                <Label className="text-xs">Culoare</Label>
+                <div className="flex gap-1.5 mt-1 flex-wrap">
+                  {EVENT_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setForm({ ...form, color: c })}
+                      className={`h-6 w-6 rounded-full border-2 transition-all ${form.color === c ? "border-navy-900 scale-125" : "border-transparent hover:scale-110"}`}
+                      style={{ backgroundColor: c }}
+                    />
+                  ))}
+                </div>
+              </div>
+              <div>
                 <Label className="text-xs">Note</Label>
                 <Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} className="mt-1" />
               </div>
@@ -355,7 +384,7 @@ export function CalendarView({
                 ))}
               </div>
             )}
-            <Button size="sm" variant="outline" className="mt-4" onClick={() => { setEditingId(null); setForm(emptyForm); setShowForm(true); }}>
+            <Button size="sm" variant="outline" className="mt-4" onClick={() => { setEditingId(null); setForm({ ...emptyForm, color: randomColor() }); setShowForm(true); }}>
               + Eveniment Nou
             </Button>
           </Card>

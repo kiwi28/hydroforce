@@ -62,7 +62,7 @@ export default function AdminServiciiPage() {
     const form = new FormData(e.currentTarget);
     const data = {
       name: form.get("name") as string,
-      slug: (form.get("slug") as string).toLowerCase().replace(/\s+/g, "-"),
+      slug: (form.get("name") as string).toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, ""),
       short_description: form.get("short_description") as string,
       description: form.get("description") as string,
       icon: form.get("icon") as string,
@@ -111,10 +111,6 @@ export default function AdminServiciiPage() {
                 <Input name="name" defaultValue={editing?.name} required />
               </div>
               <div>
-                <Label>Slug</Label>
-                <Input name="slug" defaultValue={editing?.slug} required />
-              </div>
-              <div>
                 <Label>Descriere Scurtă</Label>
                 <Input name="short_description" defaultValue={editing?.short_description} />
               </div>
@@ -148,7 +144,6 @@ export default function AdminServiciiPage() {
             <TableRow>
               <TableHead>Icon</TableHead>
               <TableHead>Nume</TableHead>
-              <TableHead>Slug</TableHead>
               <TableHead>Ordine</TableHead>
               <TableHead>Activ</TableHead>
               <TableHead className="w-[180px]">Acțiuni</TableHead>
@@ -159,7 +154,6 @@ export default function AdminServiciiPage() {
               <TableRow key={svc.id}>
                 <TableCell className="text-xl">{svc.icon || "—"}</TableCell>
                 <TableCell className="font-medium">{svc.name}</TableCell>
-                <TableCell className="text-text-muted">{svc.slug}</TableCell>
                 <TableCell>{svc.order}</TableCell>
                 <TableCell>{svc.active ? "✅" : "❌"}</TableCell>
                 <TableCell>

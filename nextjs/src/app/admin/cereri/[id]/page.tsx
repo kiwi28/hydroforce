@@ -27,6 +27,12 @@ import { ImageLightbox } from "@/components/shared/ImageLightbox";
 import { DayTimeline } from "@/components/admin/DayTimeline";
 import { DateTimeInput } from "@/components/shared/DateTimeInput";
 import toast from "react-hot-toast";
+
+const EVENT_COLORS = [
+  "#0584EB", "#3B82F6", "#6366F1", "#8B5CF6",
+  "#10B981", "#F59E0B", "#EF4444", "#EC4899",
+  "#14B8A6", "#F97316", "#84CC16", "#06B6D4",
+];
 import type { CalendarEventRecord } from "@/types";
 
 export default function InquiryDetailPage() {
@@ -38,6 +44,7 @@ export default function InquiryDetailPage() {
 	const [eventStart, setEventStart] = useState("");
 	const [eventEnd, setEventEnd] = useState("");
 	const [eventNotes, setEventNotes] = useState("");
+	const [eventColor, setEventColor] = useState(EVENT_COLORS[Math.floor(Math.random() * EVENT_COLORS.length)]!);
 	const [dayEvents, setDayEvents] = useState<CalendarEventRecord[]>([]);
 	const pb = createBrowserClient();
 
@@ -94,7 +101,7 @@ export default function InquiryDetailPage() {
 				start: eventStart + ":00",
 				end: eventEnd + ":00",
 				status: "programat" as CalendarEventStatus,
-				color: CALENDAR_EVENT_STATUS_COLORS.programat,
+				color: eventColor,
 				inquiry_id: id,
 				notes: eventNotes,
 				client_name: inquiry.name,
@@ -231,6 +238,20 @@ export default function InquiryDetailPage() {
 										rows={2}
 										className="mt-1"
 									/>
+								</div>
+								<div>
+									<Label>Culoare</Label>
+									<div className="flex gap-1.5 mt-1 flex-wrap">
+										{EVENT_COLORS.map((c) => (
+											<button
+												key={c}
+												type="button"
+												onClick={() => setEventColor(c)}
+												className={`h-6 w-6 rounded-full border-2 transition-all ${eventColor === c ? "border-navy-900 scale-125" : "border-transparent hover:scale-110"}`}
+												style={{ backgroundColor: c }}
+											/>
+										))}
+									</div>
 								</div>
 								<Button
 									onClick={handleSchedule}

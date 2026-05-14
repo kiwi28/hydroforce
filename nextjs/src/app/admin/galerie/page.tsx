@@ -50,11 +50,14 @@ export default function AdminGaleriePage() {
   const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
   const [editing, setEditing] = useState<GalleryRow | null>(null);
   const [open, setOpen] = useState(false);
+  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [beforeFile, setBeforeFile] = useState<File | null>(null);
+  const [afterFile, setAfterFile] = useState<File | null>(null);
   const pb = createBrowserClient();
 
   const load = useCallback(async () => {
     const [records, services] = await Promise.all([
-      pb.collection("gallery").getFullList({ sort: "order" }),
+      pb.collection("gallery_items").getFullList({ sort: "order" }),
       pb.collection("services").getFullList({ sort: "name" }),
     ]);
     setItems(records as unknown as GalleryRow[]);
@@ -66,29 +69,33 @@ export default function AdminGaleriePage() {
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const data = {
-      title: form.get("title") as string,
-      service_id: (form.get("service_id") as string) || null,
-      description: form.get("description") as string,
-      before_image: form.get("before_image") as string,
-      after_image: form.get("after_image") as string,
-      order: parseInt(form.get("order") as string) || 0,
-      active: form.get("active") === "on",
-    };
+    const pbFormData = new FormData();
+    pbFormData.append("title", form.get("title") as string);
+    pbFormData.append("description", form.get("description") as string);
+    pbFormData.append("order", (parseInt(form.get("order") as string) || 0).toString());
+    pbFormData.append("active", form.get("active") === "on" ? "true" : "false");
+    if (selectedServiceId && selectedServiceId !== "none") {
+      pbFormData.append("service_id", selectedServiceId);
+    }
+    if (beforeFile) pbFormData.append("before_image", beforeFile);
+    if (afterFile) pbFormData.append("after_image", afterFile);
 
     if (editing) {
-      await pb.collection("gallery").update(editing.id, data);
+      await pb.collection("gallery_items").update(editing.id, pbFormData);
     } else {
-      await pb.collection("gallery").create(data);
+      await pb.collection("gallery_items").create(pbFormData);
     }
     setOpen(false);
     setEditing(null);
+    setBeforeFile(null);
+    setAfterFile(null);
+    setSelectedServiceId("");
     load();
   };
 
   const handleDelete = async (id: string) => {
     if (confirm("Sigur ștergi această imagine?")) {
-      await pb.collection("gallery").delete(id);
+      await pb.collection("gallery_items").delete(id);
       load();
     }
   };
@@ -104,7 +111,7 @@ export default function AdminGaleriePage() {
           open={open}
           onOpenChange={(v) => {
             setOpen(v);
-            if (!v) setEditing(null);
+            if (!v) { setEditing(null); setSelectedServiceId(""); setBeforeFile(null); setAfterFile(null); }
           }}
         >
           <DialogTrigger render={<Button className="bg-brand-blue hover:bg-brand-soft text-white" />}>
@@ -121,31 +128,44 @@ export default function AdminGaleriePage() {
               </div>
               <div>
                 <Label>Serviciu</Label>
-                <Select name="service_id" defaultValue={editing?.service_id ?? ""}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selectează serviciu" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Fără serviciu</SelectItem>
-                    {serviceOptions.map((s) => (
-                      <SelectItem key={s.id} value={s.id}>
-                        {s.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <select
+                  value={selectedServiceId}
+                  onChange={(e) => setSelectedServiceId(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-lg border border-input bg-transparent px-3.5 py-2 text-sm cursor-pointer"
+                >
+                  <option value="none">Fără serviciu</option>
+                  {serviceOptions.map((s) => (
+                    <option key={s.id} value={s.id}>{s.name}</option>
+                  ))}
+                </select>
               </div>
               <div>
                 <Label>Descriere</Label>
                 <Input name="description" defaultValue={editing?.description} />
               </div>
               <div>
-                <Label>Imagine Înainte (URL)</Label>
-                <Input name="before_image" defaultValue={editing?.before_image} placeholder="https://..." />
+                <Label>Imagine Înainte</Label>
+                <Input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setBeforeFile(e.target.files?.[0] || null)}
+                  className="mt-1 file:mr-3 file:rounded-md file:border-0 file:bg-brand-blue/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-blue hover:file:bg-brand-blue/20"
+                />
+                {editing?.before_image && !beforeFile && (
+                  <p className="text-xs text-text-muted mt-1">Imagine existentă: {editing.before_image}</p>
+                )}
               </div>
               <div>
-                <Label>Imagine După (URL)</Label>
-                <Input name="after_image" defaultValue={editing?.after_image} placeholder="https://..." />
+                <Label>Imagine După</Label>
+                <Input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => setAfterFile(e.target.files?.[0] || null)}
+                  className="mt-1 file:mr-3 file:rounded-md file:border-0 file:bg-brand-blue/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-blue hover:file:bg-brand-blue/20"
+                />
+                {editing?.after_image && !afterFile && (
+                  <p className="text-xs text-text-muted mt-1">Imagine existentă: {editing.after_image}</p>
+                )}
               </div>
               <div>
                 <Label>Ordine</Label>
@@ -192,6 +212,7 @@ export default function AdminGaleriePage() {
                       size="sm"
                       onClick={() => {
                         setEditing(item);
+                        setSelectedServiceId(item.service_id || "");
                         setOpen(true);
                       }}
                     >

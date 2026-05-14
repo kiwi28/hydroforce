@@ -40,7 +40,7 @@ export default function AdminPreturiPage() {
   const pb = createBrowserClient();
 
   const load = useCallback(async () => {
-    const records = await pb.collection("pricing").getFullList({ sort: "order" });
+    const records = await pb.collection("pricing_cards").getFullList({ sort: "order" });
     setPricings(records as unknown as PricingRow[]);
   }, [pb]);
 
@@ -59,9 +59,9 @@ export default function AdminPreturiPage() {
     };
 
     if (editing) {
-      await pb.collection("pricing").update(editing.id, data);
+      await pb.collection("pricing_cards").update(editing.id, data);
     } else {
-      await pb.collection("pricing").create(data);
+      await pb.collection("pricing_cards").create(data);
     }
     setOpen(false);
     setEditing(null);
@@ -70,7 +70,7 @@ export default function AdminPreturiPage() {
 
   const handleDelete = async (id: string) => {
     if (confirm("Sigur ștergi acest pachet de preț?")) {
-      await pb.collection("pricing").delete(id);
+      await pb.collection("pricing_cards").delete(id);
       load();
     }
   };
