@@ -1,5 +1,7 @@
-export const POCKETBASE_URL = process.env.POCKETBASE_URL || "http://localhost:4470";
-export const POCKETBASE_PUBLIC_URL = process.env.NEXT_PUBLIC_POCKETBASE_URL || "http://localhost:4470";
+export const POCKETBASE_URL =
+	process.env.POCKETBASE_URL || "https://pb.hydroforce.ro/";
+export const POCKETBASE_PUBLIC_URL =
+	process.env.NEXT_PUBLIC_POCKETBASE_URL || "https://pb.hydroforce.ro/";
 
 // Spam prevention — time-based check
 export const MIN_SUBMIT_TIME_MS = 3_000;
@@ -16,4 +18,4 @@ export const RATE_LIMIT_MAX = 3;
 export const BUSINESS_NAME = "HydroForce";
 export const BUSINESS_LOCATION = "Iași, România";
 export const BUSINESS_PHONE = "07XX XXX XXX";
-export const BUSINESS_EMAIL = "contact@hydroforce.ro";
+export const BUSINESS_EMAIL = "suport@hydroforce.ro";

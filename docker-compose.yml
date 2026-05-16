@@ -30,7 +30,7 @@ services:
         "serve",
         "--http=0.0.0.0:8090",
         "--dir=/pb_data",
-        "--origins=https://hydroforce.ro,https://www.hydroforce.ro",
+        "--origins=https://hydroforce.ro,https://www.hydroforce.ro,http://localhost:3000",
       ]
     healthcheck:
       test:
