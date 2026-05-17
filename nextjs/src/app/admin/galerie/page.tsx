@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { createBrowserClient } from "@/lib/pocketbase";
+import { POCKETBASE_PUBLIC_URL } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -22,6 +23,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
+import toast from "react-hot-toast";
 
 interface GalleryRow {
 	id: string;
@@ -47,7 +49,34 @@ export default function AdminGaleriePage() {
 	const [selectedServiceId, setSelectedServiceId] = useState("");
 	const [beforeFile, setBeforeFile] = useState<File | null>(null);
 	const [afterFile, setAfterFile] = useState<File | null>(null);
+	const [beforePreview, setBeforePreview] = useState<string | null>(null);
+	const [afterPreview, setAfterPreview] = useState<string | null>(null);
 	const pb = createBrowserClient();
+
+	// Generate local preview URLs (revoked on change / unmount)
+	useEffect(() => {
+		if (!beforeFile) {
+			setBeforePreview(null);
+			return;
+		}
+		const url = URL.createObjectURL(beforeFile);
+		setBeforePreview(url);
+		return () => {
+			URL.revokeObjectURL(url);
+		};
+	}, [beforeFile]);
+
+	useEffect(() => {
+		if (!afterFile) {
+			setAfterPreview(null);
+			return;
+		}
+		const url = URL.createObjectURL(afterFile);
+		setAfterPreview(url);
+		return () => {
+			URL.revokeObjectURL(url);
+		};
+	}, [afterFile]);
 
 	const load = useCallback(async () => {
 		const [records, services] = await Promise.all([
@@ -79,17 +108,23 @@ export default function AdminGaleriePage() {
 		if (beforeFile) pbFormData.append("before_image", beforeFile);
 		if (afterFile) pbFormData.append("after_image", afterFile);
 
-		if (editing) {
-			await pb.collection("gallery_items").update(editing.id, pbFormData);
-		} else {
-			await pb.collection("gallery_items").create(pbFormData);
+		try {
+			if (editing) {
+				await pb.collection("gallery_items").update(editing.id, pbFormData);
+				toast.success("Imageine actualizaă!");
+			} else {
+				await pb.collection("gallery_items").create(pbFormData);
+				toast.success("Imageine adaugată!");
+			}
+			setOpen(false);
+			setEditing(null);
+			setBeforeFile(null);
+			setAfterFile(null);
+			setSelectedServiceId("");
+			load();
+		} catch (error) {
+			toast.error("Ceva nu a mers cum trebuie" + "\n" + JSON.stringify(error));
 		}
-		setOpen(false);
-		setEditing(null);
-		setBeforeFile(null);
-		setAfterFile(null);
-		setSelectedServiceId("");
-		load();
 	};
 
 	const handleDelete = async (id: string) => {
@@ -101,8 +136,6 @@ export default function AdminGaleriePage() {
 
 	const getServiceName = (id: string) =>
 		serviceOptions.find((s) => s.id === id)?.name || "—";
-
-	console.log("editing========>", editing);
 
 	return (
 		<div>
@@ -178,6 +211,16 @@ export default function AdminGaleriePage() {
 									onChange={(e) => setBeforeFile(e.target.files?.[0] || null)}
 									className="mt-1 file:mr-3 file:rounded-md file:border-0 file:bg-brand-blue/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-blue hover:file:bg-brand-blue/20"
 								/>
+								{(beforePreview || (editing?.before_image && !beforeFile)) && (
+									<img
+										src={
+											beforePreview ||
+											`${POCKETBASE_PUBLIC_URL}/api/files/gallery_items/${editing!.id}/${editing!.before_image}`
+										}
+										alt="Previzualizare înainte"
+										className="mt-2 max-h-40 rounded-lg border border-border-light object-cover"
+									/>
+								)}
 								{editing?.before_image && !beforeFile && (
 									<p className="text-xs text-text-muted mt-1">
 										Imagine existentă: {editing.before_image}
@@ -192,6 +235,16 @@ export default function AdminGaleriePage() {
 									onChange={(e) => setAfterFile(e.target.files?.[0] || null)}
 									className="mt-1 file:mr-3 file:rounded-md file:border-0 file:bg-brand-blue/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-blue hover:file:bg-brand-blue/20"
 								/>
+								{(afterPreview || (editing?.after_image && !afterFile)) && (
+									<img
+										src={
+											afterPreview ||
+											`${POCKETBASE_PUBLIC_URL}/api/files/gallery_items/${editing!.id}/${editing!.after_image}`
+										}
+										alt="Previzualizare după"
+										className="mt-2 max-h-40 rounded-lg border border-border-light object-cover"
+									/>
+								)}
 								{editing?.after_image && !afterFile && (
 									<p className="text-xs text-text-muted mt-1">
 										Imagine existentă: {editing.after_image}
