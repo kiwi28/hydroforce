@@ -5,12 +5,13 @@ interface DateTimeInputProps {
   onChange: (value: string) => void;
   label: string;
   className?: string;
+  required?: boolean;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = ["00", "15", "30", "45"];
 
-export function DateTimeInput({ value, onChange, label, className }: DateTimeInputProps) {
+export function DateTimeInput({ value, onChange, label, className, required }: DateTimeInputProps) {
   const datePart = value ? value.slice(0, 10) : "";
   const hourPart = value ? value.slice(11, 13) : "09";
   const minutePart = value ? value.slice(14, 16) : "00";
@@ -27,6 +28,7 @@ export function DateTimeInput({ value, onChange, label, className }: DateTimeInp
           type="date"
           value={datePart}
           onChange={(e) => setDate(e.target.value)}
+          required={required}
           className="flex-1 h-10 rounded-lg border border-input bg-transparent px-3.5 py-2 text-sm cursor-pointer"
         />
         <select

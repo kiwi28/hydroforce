@@ -29,7 +29,7 @@ export default function AdminCalendarPage() {
 			load();
 			toast.success("Eveniment adăugat!");
 		} catch (error) {
-			toast.error("Eroare adăugare aveniment!" + "\n" + JSON.stringify(error));
+			toast.error("Eroare adăugare eveniment!" + "\n" + JSON.stringify(error));
 		}
 	};
 
@@ -42,7 +42,7 @@ export default function AdminCalendarPage() {
 				toast.success("Eveniment șters!");
 			} catch (error) {
 				toast.error(
-					"Eroare ștergere aveniment!" + "\n" + JSON.stringify(error),
+					"Eroare ștergere eveniment!" + "\n" + JSON.stringify(error),
 				);
 			}
 		}
@@ -59,7 +59,7 @@ export default function AdminCalendarPage() {
 			toast.success("Eveniment actualizat!");
 		} catch (error) {
 			toast.error(
-				"Eroare actualizare aveniment!" + "\n" + JSON.stringify(error),
+				"Eroare actualizare eveniment!" + "\n" + JSON.stringify(error),
 			);
 		}
 	};

@@ -388,11 +388,13 @@ export function CalendarView({
 								label="Start"
 								value={form.start}
 								onChange={(v) => setForm({ ...form, start: v })}
+								required
 							/>
 							<DateTimeInput
 								label="Sfârșit"
 								value={form.end}
 								onChange={(v) => setForm({ ...form, end: v })}
+								required
 							/>
 							<div>
 								<Label className="text-xs">Status</Label>
@@ -538,7 +540,16 @@ export function CalendarView({
 							className="mt-4"
 							onClick={() => {
 								setEditingId(null);
-								setForm({ ...emptyForm, color: randomColor() });
+								setForm({
+									...emptyForm,
+									color: randomColor(),
+									start: selectedDay
+										? `${selectedDay}T09:00:00.000Z`
+										: "",
+									end: selectedDay
+										? `${selectedDay}T17:00:00.000Z`
+										: "",
+								});
 								setShowForm(true);
 							}}
 						>
