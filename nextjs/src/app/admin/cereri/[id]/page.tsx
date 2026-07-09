@@ -65,9 +65,11 @@ export default function InquiryDetailPage() {
 			const date = value.slice(0, 10);
 			loadDayEvents(date);
 			if (!eventEnd || eventEnd < value) {
-				const endDate = new Date(value);
-				endDate.setHours(endDate.getHours() + 2);
-				setEventEnd(endDate.toISOString().slice(0, 16));
+				// DateTimeInput produces "YYYY-MM-DDTHH:mm:ss.000Z"
+				// Add 2 hours by manipulating the string directly (avoids timezone issues)
+				const hour = parseInt(value.slice(11, 13), 10);
+				const endHour = String((hour + 2) % 24).padStart(2, "0");
+				setEventEnd(value.slice(0, 11) + endHour + value.slice(13));
 			}
 		}
 	};
@@ -98,8 +100,8 @@ export default function InquiryDetailPage() {
 		try {
 			await pb.collection("calendar_events").create({
 				title: `${inquiry.name} — ${inquiry.message.slice(0, 50)}`,
-				start: eventStart + ":00",
-				end: eventEnd + ":00",
+				start: eventStart,
+				end: eventEnd,
 				status: "programat" as CalendarEventStatus,
 				color: eventColor,
 				inquiry_id: id,
