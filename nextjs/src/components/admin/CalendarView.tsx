@@ -525,7 +525,7 @@ export function CalendarView({
 												onClick={() => {
 													onDeleteEvent(evt.id);
 												}}
-												className="text-[10px] text-red-500 hover:text-red-700"
+												className="text-[10px] text-red-500 hover:text-red-700 hover:underline"
 											>
 												Șterge
 											</button>
@@ -543,12 +543,8 @@ export function CalendarView({
 								setForm({
 									...emptyForm,
 									color: randomColor(),
-									start: selectedDay
-										? `${selectedDay}T09:00:00.000Z`
-										: "",
-									end: selectedDay
-										? `${selectedDay}T17:00:00.000Z`
-										: "",
+									start: selectedDay ? `${selectedDay}T09:00:00.000Z` : "",
+									end: selectedDay ? `${selectedDay}T17:00:00.000Z` : "",
 								});
 								setShowForm(true);
 							}}
